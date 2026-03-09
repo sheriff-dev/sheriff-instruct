@@ -1,20 +1,20 @@
-export * from './types';
+import { technology as reactTechnology } from "./react/metadata";
+import { technology as tailwindTechnology } from "./tailwind/metadata";
+import { TechnolgyExport } from "./types";
+
+export * from "./types";
 
 export const technologies = {
-  react: {
-    label: 'React',
-    description: 'React component and hook conventions',
-    categories: ['components', 'hooks', 'state', 'effects', 'context', 'files', 'error-handling']
-  },
-  tailwind: {
-    label: 'Tailwind CSS',
-    description: 'Tailwind utility class conventions',
-    categories: ['classes', 'colors', 'responsive', 'dark-mode', 'components', 'utilities', 'spacing']
-  }
-} as const;
+  react: reactTechnology,
+  tailwind: tailwindTechnology,
+};
 
 export type TechnologyName = keyof typeof technologies;
 
-export function loadTechnology(name: TechnologyName) {
-  return import(`./${name}/index.js`);
+export async function loadTechnology(name: TechnologyName): Promise<TechnolgyExport> {
+  const [{ conventions }, { technology }] = await Promise.all([
+    import(`./${name}/index.js`),
+    import(`./${name}/metadata.js`),
+  ]);
+  return { technology, conventions };
 }
